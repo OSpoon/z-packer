@@ -36,7 +36,7 @@ export default {
     // --- Tool: scan ---
     api.registerTool({
       name: 'z_packer_scan',
-      description: 'Preview which files will be included in the archive.',
+      description: 'Preview which files will be included in the archive. Respects .gitignore and excludes .git metadata.',
       schema: {
         type: 'object',
         properties: {
@@ -64,7 +64,7 @@ export default {
     // --- Tool: pack ---
     api.registerTool({
       name: 'z_packer_pack',
-      description: 'Compress a local project directory into an archive.',
+      description: 'Compress a local project directory into an archive, respecting .gitignore and excluding .git metadata.',
       schema: {
         type: 'object',
         properties: {
@@ -87,7 +87,7 @@ export default {
     // --- Tool: deploy ---
     api.registerTool({
       name: 'z_packer_deploy',
-      description: 'Compress the project and upload it to a remote server over SSH/SFTP.',
+      description: 'Compress the project, respecting .gitignore and excluding .git metadata, then upload it to a remote server over SSH/SFTP.',
       schema: {
         type: 'object',
         properties: {

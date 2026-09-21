@@ -1,6 +1,6 @@
 ---
 name: z-packer
-description: Package your project and deploy via SSH/SFTP. Automatically respects .gitignore.
+description: Package your project and deploy via SSH/SFTP. Respects .gitignore and excludes .git metadata.
 ---
 
 # z-packer Skill
@@ -10,13 +10,13 @@ A versatile tool for packaging projects and deploying them to remote servers.
 ## Tools
 
 ### scan
-Preview which files will be included in the archive. Use this to verify `.gitignore` rules.
+Preview which files will be included in the archive. Use this to verify `.gitignore` rules and the `.git` metadata exclusion.
 
 ### pack
 Compress the project into `zip`, `tar`, or `tar.gz`.
 
 ### deploy
-Pack and upload to a remote server in one step. If you have configured the `z-packer` plugin, it will use your default credentials.
+Pack and upload to a remote server in one step. Archives respect `.gitignore` and exclude `.git` metadata. If you have configured the `z-packer` plugin, it will use your default credentials.
 
 ### init
 Generate a `.zpackerrc` configuration template for local development.

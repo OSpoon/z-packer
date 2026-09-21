@@ -62,7 +62,7 @@ server.registerTool(
       'Preview which files will be included in the archive without actually creating it.',
       'This is equivalent to the CLI --dry-run option.',
       'Returns the list of files, total count, and total estimated size.',
-      'Use this to verify .gitignore rules before packing or deploying.',
+      'Use this to verify .gitignore rules and the automatic .git metadata exclusion before packing or deploying.',
     ].join(' '),
     inputSchema: z.object({
       input: z.string().default('.').describe('Path to the project directory to scan.'),
@@ -136,7 +136,7 @@ server.registerTool(
   {
     description: [
       'Compress a local project directory into a zip, tar, or tar.gz archive.',
-      'This tool respects .gitignore rules and automatically excludes the output archive itself.',
+      'This tool respects .gitignore rules, excludes .git metadata, and automatically excludes the output archive itself.',
       'Use this when the user wants to package their project without deploying it.',
       'On success, returns the archive file name, output path, and total size in bytes.',
     ].join(' '),
@@ -180,6 +180,7 @@ server.registerTool(
   {
     description: [
       'Compress the project into an archive and upload it to a remote server over SSH/SFTP in one step.',
+      'The archive respects .gitignore and excludes .git metadata.',
       'This tool automatically: (1) packs the project into an archive; (2) uploads it to the remote server; (3) optionally runs postCommands and postScripts; (4) deletes the local archive unless keepLocal is true.',
       'Use this when the user wants to deploy their project to a server.',
       'IMPORTANT: either "password" or "privateKeyPath" must be provided for SSH authentication.',

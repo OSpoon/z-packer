@@ -12,6 +12,14 @@ describe('compress', () => {
     await fs.writeFile(join(testDir, 'file1.txt'), 'hello')
     await fs.ensureDir(join(testDir, 'subdir'))
     await fs.writeFile(join(testDir, 'subdir/file2.txt'), 'world')
+    await fs.ensureDir(join(testDir, '.github'))
+    await fs.writeFile(join(testDir, '.github/workflows.yml'), 'name: CI')
+    await fs.ensureDir(join(testDir, '.git'))
+    await fs.writeFile(join(testDir, '.git/HEAD'), 'ref: refs/heads/main')
+    await fs.ensureDir(join(testDir, 'subdir/.git'))
+    await fs.writeFile(join(testDir, 'subdir/.git/config'), '[core]')
+    await fs.ensureDir(join(testDir, 'linked-worktree'))
+    await fs.writeFile(join(testDir, 'linked-worktree/.git'), 'gitdir: ../.git/worktrees/example')
     await fs.writeFile(join(testDir, '.gitignore'), 'ignored.txt')
     await fs.writeFile(join(testDir, 'ignored.txt'), 'should be ignored')
   })
@@ -28,7 +36,7 @@ describe('compress', () => {
     }
   })
 
-  it('should compress files correctly and respect .gitignore', async () => {
+  it('should respect .gitignore and exclude Git metadata while compressing', async () => {
     const onEntry = vi.fn()
     const result = await compress({
       input: 'temp-test-dir',
@@ -36,13 +44,18 @@ describe('compress', () => {
     })
 
     expect(result.zipName).toBe('temp-test-dir.zip')
-    expect(result.files.length).toBe(3) // file1.txt, subdir/file2.txt, .gitignore
+    expect(result.files.length).toBe(4) // .github/workflows.yml, file1.txt, subdir/file2.txt, .gitignore
 
     const fileNames = result.files.map(f => f.name)
     expect(fileNames).toContain('file1.txt')
     expect(fileNames).toContain('subdir/file2.txt')
+    expect(fileNames).toContain('.github/workflows.yml')
     expect(fileNames).toContain('.gitignore')
     expect(fileNames).not.toContain('ignored.txt')
+    expect(fileNames).not.toContain('.git/HEAD')
+    expect(fileNames).not.toContain('subdir/.git/config')
+    expect(fileNames).not.toContain('linked-worktree/.git')
+    expect(onEntry.mock.calls.map(([file]) => file).sort()).toEqual([...fileNames].sort())
 
     expect(onEntry).toHaveBeenCalled()
     expect(await fs.pathExists(result.outputPath)).toBe(true)

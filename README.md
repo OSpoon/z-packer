@@ -7,12 +7,12 @@
 
 [中文文档](./README.zh-CN.md)
 
-Pack your project into zip / tar / tar.gz, gitignore-aware, deploy-ready.
+Pack your project into zip / tar / tar.gz, respecting `.gitignore` and excluding `.git` metadata.
 
 ## Features
 
 - 🗜️ **Multi-format** — `zip`, `tar`, `tar.gz` via `--format`
-- 🔍 **Gitignore-aware** — respects `.gitignore` rules automatically
+- 🔍 **Smart exclusions** — respects `.gitignore` and always excludes `.git` metadata
 - 🛡️ **Safe** — never includes the archive itself in the archive
 - 📊 **Visual** — byte-level progress bar + file summary table
 - 🚀 **Deploy** — compress & upload in one command via SSH/SFTP
@@ -192,6 +192,8 @@ z-packer pack . --dry-run
 | `--dry-run` | boolean | `false` | Preview files to be packed without creating an archive |
 | `--help` | — | — | Show help information |
 | `--version` | — | — | Show version number |
+
+Packing and scanning both respect the project's `.gitignore` and automatically exclude Git metadata in any `.git` directory or file.
 
 ---
 

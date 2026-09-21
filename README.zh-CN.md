@@ -5,12 +5,12 @@
 [![bundle][bundle-src]][bundle-href]
 [![License][license-src]][license-href]
 
-将你的项目打包为 zip / tar / tar.gz，自动遵守 .gitignore 规则，随时可部署。
+将你的项目打包为 zip / tar / tar.gz，自动遵守 `.gitignore` 规则并排除 `.git` 元数据，随时可部署。
 
 ## 功能特性
 
 - 🗜️ **多格式** — 支持 `zip`、`tar`、`tar.gz`，通过 `--format` 指定
-- 🔍 **遵守 gitignore** — 自动读取 `.gitignore` 规则，无需手动排除
+- 🔍 **智能排除** — 自动读取 `.gitignore` 规则，并始终排除 `.git` 元数据
 - 🛡️ **安全** — 打包时自动排除生成的压缩包本身，不会重复打包
 - 📊 **可视化** — 字节级进度条 + 文件清单表格
 - 🚀 **一键部署** — 打包并通过 SSH/SFTP 上传，一条命令完成
@@ -190,6 +190,8 @@ z-packer pack . --dry-run
 | `--dry-run` | boolean | `false` | 预览将被打包的文件清单，不实际创建压缩包 |
 | `--help` | — | — | 显示帮助 |
 | `--version` | — | — | 显示版本号 |
+
+打包和预览都会遵守项目的 `.gitignore`，并自动排除 `.git` 目录或文件中的 Git 元数据。
 
 ---
 

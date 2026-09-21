@@ -210,6 +210,12 @@ describe('scan', () => {
     await fs.writeFile(join(scanTestDir, 'file-b.txt'), 'bbbbbb')
     await fs.ensureDir(join(scanTestDir, 'sub'))
     await fs.writeFile(join(scanTestDir, 'sub', 'file-c.ts'), 'export default 42')
+    await fs.ensureDir(join(scanTestDir, '.github'))
+    await fs.writeFile(join(scanTestDir, '.github', 'workflows.yml'), 'name: CI')
+    await fs.ensureDir(join(scanTestDir, '.git'))
+    await fs.writeFile(join(scanTestDir, '.git', 'HEAD'), 'ref: refs/heads/main')
+    await fs.ensureDir(join(scanTestDir, 'sub', '.git'))
+    await fs.writeFile(join(scanTestDir, 'sub', '.git', 'config'), '[core]')
     await fs.writeFile(join(scanTestDir, '.gitignore'), 'node_modules/')
   })
 
@@ -217,7 +223,7 @@ describe('scan', () => {
     await fs.remove(scanTestDir)
   })
 
-  it('should return all files with sizes', async () => {
+  it('should return project files and exclude Git metadata', async () => {
     const result = await scan(scanTestDir)
 
     expect(result.files.length).toBeGreaterThanOrEqual(3)
@@ -225,6 +231,9 @@ describe('scan', () => {
     expect(names).toContain('file-a.txt')
     expect(names).toContain('file-b.txt')
     expect(names).toContain('sub/file-c.ts')
+    expect(names).toContain('.github/workflows.yml')
+    expect(names).not.toContain('.git/HEAD')
+    expect(names).not.toContain('sub/.git/config')
 
     for (const file of result.files) {
       expect(file.size).toBeGreaterThan(0)

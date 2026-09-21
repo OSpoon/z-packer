@@ -38,6 +38,17 @@ export interface CompressOptions {
   onEntry?: (file: string, size: number) => void
 }
 
+const GIT_METADATA_IGNORES = ['**/.git', '**/.git/**']
+
+async function getProjectFiles(absoluteInput: string, zipName: string): Promise<string[]> {
+  return globby(['**/*', `!${zipName}`], {
+    cwd: absoluteInput,
+    gitignore: true,
+    dot: true,
+    ignore: GIT_METADATA_IGNORES,
+  })
+}
+
 function getExtension(format: CompressFormat): string {
   switch (format) {
     case 'tar': return '.tar'
@@ -49,7 +60,7 @@ function getExtension(format: CompressFormat): string {
 
 /**
  * Scan a project directory and return all files with their sizes.
- * Respects .gitignore like the compress function.
+ * Respects .gitignore and excludes Git metadata like the compress function.
  */
 export async function scan(input: string, format: CompressFormat = 'zip', name?: string): Promise<ScanResult & { zipName: string }> {
   const absoluteInput = isAbsolute(input) ? input : join(process.cwd(), input)
@@ -74,11 +85,7 @@ export async function scan(input: string, format: CompressFormat = 'zip', name?:
   const ext = getExtension(format)
   const zipName = name || `${projectName}${projectVersion}${ext}`
 
-  const fileNames = await globby(['**/*', `!${zipName}`], {
-    cwd: absoluteInput,
-    gitignore: true,
-    dot: true,
-  })
+  const fileNames = await getProjectFiles(absoluteInput, zipName)
 
   const files: { name: string, size: number }[] = []
   let totalSize = 0
@@ -126,11 +133,7 @@ export async function compress(options: CompressOptions): Promise<CompressResult
 
   options.onScan?.(absoluteInput)
 
-  const files = await globby(['**/*', `!${zipName}`], {
-    cwd: absoluteInput,
-    gitignore: true,
-    dot: true,
-  })
+  const files = await getProjectFiles(absoluteInput, zipName)
 
   options.onFound?.(files.length)
 
