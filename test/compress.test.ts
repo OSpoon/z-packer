@@ -47,6 +47,30 @@ describe('compress – format support', () => {
     expect(await fs.pathExists(result.outputPath)).toBe(true)
   })
 
+  it('should store empty ZIP entries without a data descriptor for Java ZipInputStream', async () => {
+    const input = join(testDir, 'empty-file-project')
+    await fs.ensureDir(input)
+    await fs.writeFile(join(input, 'empty.txt'), '')
+
+    try {
+      const result = await compress({ input })
+      const zip = await fs.readFile(result.outputPath)
+
+      expect(zip.readUInt32LE(0)).toBe(0x04034B50)
+      expect(zip.readUInt16LE(8)).toBe(0) // STORED
+      expect(zip.readUInt16LE(6) & 0x0008).toBe(0) // No data descriptor
+      expect(zip.readUInt32LE(14)).toBe(0) // CRC of empty content
+      expect(zip.readUInt32LE(18)).toBe(0) // Compressed size
+      expect(zip.readUInt32LE(22)).toBe(0) // Original size
+      const nameLength = zip.readUInt16LE(26)
+      expect(zip.subarray(30, 30 + nameLength).toString()).toBe('empty.txt')
+      expect(result.files).toEqual([{ name: 'empty.txt', size: 0, status: 'OK' }])
+    }
+    finally {
+      await fs.remove(input)
+    }
+  })
+
   // ── tar ──────────────────────────────────────────────────────────────────────
 
   it('should produce a .tar file when format is "tar"', async () => {

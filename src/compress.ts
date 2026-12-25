@@ -205,7 +205,8 @@ export async function compress(options: CompressOptions): Promise<CompressResult
         const size = fileSizes.get(file) || 0
         const content = await fs.readFile(filePath)
 
-        archive.append(content, { name: file })
+        // Set STORE before ZIP header normalization so empty files have no data descriptor.
+        archive.append(content, { name: file, store: format === 'zip' && content.length === 0 })
 
         currentFiles++
         currentBytes += size
